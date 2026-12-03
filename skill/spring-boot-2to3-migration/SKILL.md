@@ -1,6 +1,6 @@
 ---
 name: spring-boot-2to3-migration
-description: "Plan and verify Spring Boot 2 to 3 migrations: javax to jakarta, Java 17, Spring Security 6, Hibernate 6, property renames. Phased plan with checks after each phase."
+description: "Plan and verify Spring Boot 2 to 3 migrations: javax to jakarta, Java 17, Spring Security 6, Hibernate 6, property renames. Phased plan with checks after each phase. Use when upgrading a Spring Boot 2 application to Spring Boot 3."
 ---
 
 # Spring Boot 2 to 3 Migration (Lite Skill)
