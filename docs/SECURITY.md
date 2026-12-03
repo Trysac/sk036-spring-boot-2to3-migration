@@ -1,25 +1,12 @@
-# Security notes
+# Security Model
 
-## Threat model
+## Threat Model
 
-`io.github.trysac:spring-boot-2to3-migration` is a pure library without I/O. The main risks are:
+`spring-boot-2to3-migration` performs static analysis of source trees:
 
-- **Supply chain**: a compromised dependency, Maven plugin or CI action. Mitigation: standard
-  library only, every plugin and dependency pinned to an exact version in `pom.xml`, OSV-Scanner
-  over every artifact Maven resolves and over `pom.xml` in the gates, Dependabot weekly updates,
-  actions pinned by commit SHA, minimal workflow permissions.
-- **Leaked secrets**: tokens committed by mistake. Mitigation: `gitleaks` runs in the local gates
-  and in CI; `.env` files are git-ignored.
-- **Insecure code**: command injection, unsafe deserialization, disabled TLS verification.
-  Mitigation: Error Prone and javac `-Xlint:all` with warnings as errors, and the factory's Semgrep
-  rules (`.semgrep/factory-rules.yml`, `nosemgrep` ignored); fix the code instead of silencing it.
-- **Untrusted input**: callers may pass hostile strings. Mitigation: validate input and throw
-  explicit, documented exceptions; never deserialize untrusted bytes with `ObjectInputStream`;
-  never start a shell with untrusted data.
-
-## Publishing
-
-Releases are git tags; publishing to Maven Central needs a namespace account and a signing key,
-which are never stored in the repository.
-
-To report a vulnerability, see [SECURITY.md](../SECURITY.md).
+1. **No Code Execution**: Files are read only as text (UTF-8). Build tools and application classes are never executed.
+2. **No External Access**: No network requests, environment variable reads, or file system writes are performed.
+3. **Resource Bounds**:
+   - `MigrationScanner.MAX_FILE_BYTES` (2 MiB): Prevents memory exhaustion on individual large files.
+   - `MigrationScanner.MAX_DEPTH` (32) and `MigrationScanner.MAX_FILES` (5,000): Limits directory traversal scope.
+   - `MigrationException`: Truncates diagnostic messages to 200 characters to prevent log injection or memory issues.

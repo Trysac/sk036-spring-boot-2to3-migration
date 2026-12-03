@@ -1,49 +1,41 @@
 # spring-boot-2to3-migration
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![CI](https://github.com/Trysac/sk036-spring-boot-2to3-migration/actions/workflows/ci.yml/badge.svg)](https://github.com/Trysac/sk036-spring-boot-2to3-migration/actions/workflows/ci.yml)
-
-Plan and verify Spring Boot 2 to 3 migrations: javax to jakarta, Java 17, Spring Security 6, Hibernate 6, property renames. Phased plan with checks after each phase
-
-## Problem
-
-Describe in two or three sentences the concrete problem this utility solves, who hits it, and what
-they do today without it. Replace this paragraph when the first real feature lands.
+Deterministic CLI scanner and phased migration planner for upgrading projects from Spring Boot 2.x to Spring Boot 3.x (Java 17+, `javax.*` to `jakarta.*`, Spring Security 6, Hibernate 6, property renames, and auto-configuration imports).
 
 ## Install
 
-Maven coordinates `io.github.trysac:spring-boot-2to3-migration`. Until it is published to Maven Central, build
-it from a release tag with `mvn install`, then declare:
+Build the project with Maven using Java 21+:
 
-```xml
-<dependency>
-  <groupId>io.github.trysac</groupId>
-  <artifactId>spring-boot-2to3-migration</artifactId>
-  <version>0.1.0</version>
-</dependency>
+```bash
+mvn clean package
 ```
-
-Requires Java 21 or newer. No dependencies outside the standard library.
 
 ## Usage
 
-```java
-import io.github.trysac.spring_boot_2to3_migration.Text;
+Scan a project directory for migration blockers and generate a phased migration plan in `json` or `md` format:
 
-// normalize trims surrounding whitespace and lower-cases the text.
-String name = Text.normalize("  Hello World "); // "hello world"
-
-// Blank input is rejected explicitly instead of returning an empty string.
-Text.normalize("   "); // throws BlankInputException ("input is blank")
+```bash
+java -cp target/spring-boot-2to3-migration-1.0-SNAPSHOT.jar \
+  io.github.trysac.spring_boot_2to3_migration.Cli scan ./my-app --format md
 ```
 
-## Documentation
+## API Summary
 
-- [Architecture](docs/ARCHITECTURE.md) and [decisions](docs/decisions/)
-- [Testing](docs/TESTING.md) and [security](docs/SECURITY.md)
-- [Project record](docs/PROJECT.md) and [stack](docs/STACK.md)
-- [Changelog](CHANGELOG.md) and [contributing guide](CONTRIBUTING.md)
+- `MigrationScanner.analyze(Path, String)`: Runs static analysis with bounds: 2 MiB per file, 32 depth, 5,000 files.
+- `Cli.execute(String[], PrintWriter, PrintWriter)`: Main entry point for commands `scan` and `plan`.
+- Options: `--format json` or `--format md`.
+- Errors: Throws `MigrationException` (codes: `INVALID_MODE`, `PATH_NOT_FOUND`, `IO_ERROR`, `TOO_MANY_FILES`, `FILE_TOO_LARGE`, `INVALID_FORMAT`, `INVALID_LINE`, `INVALID_PHASE_ORDER`).
 
-## License
+## Exit codes
 
-[MIT](LICENSE) (c) 2026 Miguel Gomez
+| Code | Meaning |
+|---|---|
+| `0` | Scan or plan completed with no findings (ready to migrate / already migrated). |
+| `1` | Scan or plan completed with migration findings detected. |
+| `2` | CLI usage error, invalid flag, or unreadable target path. |
+
+## Why not automated rewriting?
+
+Automated rewriting often breaks complex project structures or generates incorrect Jakarta EE namespace migrations. This utility provides a phased plan that enables teams to verify results after every architectural change.
+
+See [docs/SECURITY.md](docs/SECURITY.md) for safety details.

@@ -9,4 +9,5 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- Add Spring Boot 2 to 3 migration scanner and 6-phase planner CLI (`SK036-R01` through `SK036-R08`) with JSON/Markdown output, Lite skill, and Pro skill pack.
 - Initial project structure from the factory utility template.
