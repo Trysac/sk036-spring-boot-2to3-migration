@@ -91,12 +91,14 @@ class MigrationScannerTest {
     Path javaFile = tempDir.resolve("EntityAndCrypto.java");
     Files.writeString(
         javaFile,
-        "package com.example;\n"
-            + "import javax.persistence.Entity;\n"
-            + "import javax.servlet.http.HttpServletRequest;\n"
-            + "import javax.validation.constraints.NotNull;\n"
-            + "import javax.crypto.Cipher;\n"
-            + "public class EntityAndCrypto {}\n",
+        """
+        package com.example;
+        import javax.persistence.Entity;
+        import javax.servlet.http.HttpServletRequest;
+        import javax.validation.constraints.NotNull;
+        import javax.crypto.Cipher;
+        public class EntityAndCrypto {}
+        """,
         StandardCharsets.UTF_8);
     AnalysisResult r01And06 = scanner.analyze(javaFile, "scan");
     assertEquals(
@@ -108,10 +110,12 @@ class MigrationScannerTest {
     Path secFile = tempDir.resolve("SecurityConfig.java");
     Files.writeString(
         secFile,
-        "package com.example;\n"
-            + "public class SecurityConfig extends WebSecurityConfigurerAdapter {\n"
-            + "  void configure() { http.authorizeRequests().antMatchers(\"/api/**\"); }\n"
-            + "}\n",
+        """
+        package com.example;
+        public class SecurityConfig extends WebSecurityConfigurerAdapter {
+          void configure() { http.authorizeRequests().antMatchers("/api/**"); }
+        }
+        """,
         StandardCharsets.UTF_8);
     AnalysisResult r02 = scanner.analyze(secFile, "scan");
     assertTrue(r02.findings().stream().anyMatch(f -> "SK036-R02".equals(f.ruleId())));
@@ -135,10 +139,12 @@ class MigrationScannerTest {
     Path pomFile = tempDir.resolve("pom.xml");
     Files.writeString(
         pomFile,
-        "<project>\n"
-            + "  <properties><java.version>11</java.version></properties>\n"
-            + "  <dependencies><dependency><artifactId>springfox-boot-starter</artifactId></dependency></dependencies>\n"
-            + "</project>\n",
+        """
+        <project>
+          <properties><java.version>11</java.version></properties>
+          <dependencies><dependency><artifactId>springfox-boot-starter</artifactId></dependency></dependencies>
+        </project>
+        """,
         StandardCharsets.UTF_8);
     AnalysisResult r04And05 = scanner.analyze(pomFile, "scan");
     assertTrue(r04And05.findings().stream().anyMatch(f -> "SK036-R04".equals(f.ruleId())));
@@ -154,9 +160,11 @@ class MigrationScannerTest {
     Path hibFile = tempDir.resolve("LegacyEntity.java");
     Files.writeString(
         hibFile,
-        "package com.example;\n"
-            + "@TypeDef(name = \"json\", typeClass = Object.class)\n"
-            + "public class LegacyEntity { String d = \"PostgreSQL10Dialect\"; }\n",
+        """
+        package com.example;
+        @TypeDef(name = "json", typeClass = Object.class)
+        public class LegacyEntity { String d = "PostgreSQL10Dialect"; }
+        """,
         StandardCharsets.UTF_8);
     AnalysisResult r07 = scanner.analyze(hibFile, "scan");
     assertEquals(2L, r07.findings().stream().filter(f -> "SK036-R07".equals(f.ruleId())).count());
